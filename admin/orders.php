@@ -20,12 +20,13 @@ if ($search) {
     $where[] = "(o.invoice LIKE '%$search%' OR o.nama_tim LIKE '%$search%' OR c.nama LIKE '%$search%')";
 }
 
-$whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
 /* ================= COUNT STATISTICS ================= */
 $count_all = $conn->query("SELECT COUNT(*) as total FROM orders")->fetch_assoc()['total'];
 $count_aktif = $conn->query("SELECT COUNT(*) as total FROM orders WHERE is_completed = 0")->fetch_assoc()['total'];
 $count_selesai = $conn->query("SELECT COUNT(*) as total FROM orders WHERE is_completed = 1")->fetch_assoc()['total'];
+
+$whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
 /* ================= QUERY ================= */
 $sql = "

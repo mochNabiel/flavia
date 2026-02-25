@@ -10,9 +10,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Font Awesome -->
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" />
 </head>
 
 <body class="font-sans text-black">
@@ -280,11 +278,57 @@
 
 
         <!-- ================= CTA ================= -->
-        <section class="bg-neutral-100 py-20 px-6 md:px-20 text-center">
-            <h2 class="text-3xl md:text-4xl font-bold">SIAP BUAT JERSEY TIM KAMU?</h2>
+        <section class="bg-black py-20 px-6 md:px-20 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-white">SIAP BUAT JERSEY TIM KAMU?</h2>
             <a href="form-pesan.php" class="inline-block mt-8 bg-red-600 px-10 py-4 rounded font-semibold text-white">
                 PESAN SEKARANG
             </a>
+        </section>
+
+        <!-- ================= FEEDBACK ================= -->
+        <section class="bg-white py-20 px-6 md:px-20">
+            <div class="max-w-4xl mx-auto bg-neutral-50 rounded-3xl p-8 md:p-12 shadow-sm border border-neutral-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold leading-tight">BERIKAN <span class="text-red-600">MASUKAN</span> UNTUK KAMI</h2>
+                        <p class="mt-4 text-gray-600">
+                            Kepuasan pelanggan adalah prioritas kami. Ceritakan pengalaman Anda atau berikan saran agar kami bisa melayani lebih baik lagi.
+                        </p>
+                        <div class="mt-8 space-y-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-red-50 text-red-600 rounded-full flex items-center justify-center">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-400">Email Kami</p>
+                                    <p class="font-semibold text-neutral-800">oliver.apparel@gmail.com</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form id="feedbackForm" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nama</label>
+                                <input type="text" name="nama" placeholder="Nama Anda" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600 transition shadow-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                <input type="email" name="email" placeholder="email@example.com" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600 transition shadow-sm bg-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Komentar / Masukan</label>
+                            <textarea name="komentar" rows="4" placeholder="Tuliskan komentar atau masukan Anda di sini..." required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-red-600/20 focus:border-red-600 transition shadow-sm bg-white"></textarea>
+                        </div>
+                        <button type="submit" id="submitFeedback" class="w-full bg-red-600 hover:bg-neutral-800 text-white font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-red-600/20 flex items-center justify-center gap-2 group">
+                            <span>Kirim Masukan</span>
+                            <i class="fa-solid fa-paper-plane group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
         </section>
 
     </main>
@@ -397,6 +441,49 @@
             currentIndex = (currentIndex - 1 + images.length) % images.length;
             updateImage();
         };
+
+        // FEEDBACK FORM SUBMISSION
+        const feedbackForm = document.getElementById("feedbackForm");
+        const submitBtn = document.getElementById("submitFeedback");
+
+        feedbackForm.addEventListener("submit", function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const originalBtnText = submitBtn.innerHTML;
+            
+            // Loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Mengirim...</span>
+            `;
+
+            fetch('server/feedback-actions.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert(data.msg);
+                    feedbackForm.reset();
+                } else {
+                    alert(data.msg || 'Terjadi kesalahan');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan sistem. Silakan coba lagi.');
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            });
+        });
     </script>
 
 </body>
